@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f3d3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Počepi in voda">
+<title>Počepi in voda</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f3d3e'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E💪%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1d2a2a;--mute:#6b7676;--sq:#e0673a;--sq2:#fbe3d8;--wa:#2a86c9;--wa2:#dbeefa;--ok:#2f9e5b;--line:#e6e1d6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{padding:max(14px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom))}
+main{max-width:480px;margin:0 auto}
+h1{font-size:22px;margin:4px 2px 2px}
+.date{color:var(--mute);margin:0 2px 14px;font-size:15px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.head h2{font-size:19px;margin:0}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.big small{font-size:17px;color:var(--mute);font-weight:500}
+.bar{height:12px;border-radius:8px;background:var(--line);overflow:hidden;margin:10px 0 12px}
+.bar i{display:block;height:100%;width:0;border-radius:8px;transition:width .4s}
+#sqBar i{background:var(--sq)}#waBar i{background:var(--wa)}
+.sets{display:flex;gap:8px;margin-bottom:14px}
+.set{flex:1;text-align:center;padding:8px 0;border-radius:12px;background:var(--sq2);color:#8a3a1c;font-weight:600;font-size:14px}
+.set.done{background:var(--sq);color:#fff}
+.set.part{background:linear-gradient(90deg,#f3a283 var(--p),var(--sq2) var(--p))}
+button{font:inherit;border:0;border-radius:14px;padding:14px 16px;font-weight:700;cursor:pointer}
+.main{width:100%;background:var(--sq);color:#fff;font-size:19px}
+.main.wa{background:var(--wa)}
+.ghost{background:transparent;color:var(--mute);font-weight:500;padding:8px 10px;font-size:15px}
+.row{display:flex;gap:8px;justify-content:center;margin-top:6px}
+.glasses{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.gl{aspect-ratio:3/4;position:relative}
+.gl svg{width:100%;height:100%}
+.gl .w{transition:transform .35s;transform-origin:50% 100%;transform:scaleY(0)}
+.gl.full .w{transform:scaleY(1)}
+.done-msg{display:none;color:var(--ok);font-weight:700;text-align:center;margin:-4px 0 10px}
+.card.goal .done-msg{display:block}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;color:var(--mute)}
+.day b{display:block;font-size:13px;color:var(--ink);margin-bottom:4px}
+.day .m{height:8px;border-radius:5px;background:var(--line);margin:3px 4px;overflow:hidden}
+.day .m i{display:block;height:100%}
+.day .m.s i{background:var(--sq)}.day .m.v i{background:var(--wa)}
+.day.today b{color:var(--sq)}
+.streak{text-align:center;margin-top:10px;font-size:15px}
+.hint{font-size:14px;color:var(--mute);margin:8px 2px 0}
+/* zaslon serije */
+#set{position:fixed;inset:0;background:#0f3d3e;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:10}
+#set.on{display:flex}
+#setTitle{font-size:18px;opacity:.8;margin-bottom:6px}
+#cnt{font-size:150px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#cnt.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.18)}}
+#of{font-size:22px;opacity:.75;margin-bottom:16px}
+#state{font-size:22px;font-weight:700;min-height:32px;margin-bottom:8px}
+#setHint{opacity:.8;max-width:330px;font-size:16px;min-height:66px}
+#warn{background:#ffe6a8;color:#4a3800;border-radius:12px;padding:12px;margin:12px 0;font-size:15px;display:none;max-width:360px;text-align:left}
+#warn.on{display:block}
+#set .row{margin-top:22px;flex-wrap:wrap}
+#set button{background:rgba(255,255,255,.14);color:#fff;min-width:64px}
+#set button.end{background:#fff;color:#0f3d3e}
+.dots{display:flex;gap:8px;justify-content:center;margin:6px 0 10px}
+.dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.2)}
+.dots i.on{background:#ffb08f}
+#confetti{font-size:64px;display:none}
+#set.fin #confetti{display:block}
+#set.fin #cnt,#set.fin #of,#set.fin #state,#set.fin .dots{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Počepi in voda 💪💧</h1>
+  <p class="date" id="date"></p>
+
+  <section class="card" id="sqCard">
+    <div class="head"><h2>Počepi</h2><div class="big"><span id="sqN">0</span> <small>/ 50</small></div></div>
+    <div class="bar" id="sqBar"><i></i></div>
+    <div class="done-msg">Današnjih 50 počepov je narejenih! 🎉</div>
+    <div class="sets" id="sets"></div>
+    <button class="main" id="startSet">Začni serijo (10 počepov)</button>
+    <div class="row"><button class="ghost" id="sqMinus">− 1 počep</button><button class="ghost" id="sqPlus">+ 1 počep</button></div>
+  </section>
+
+  <section class="card" id="waCard">
+    <div class="head"><h2>Voda</h2><div class="big"><span id="waN">0</span> <small>/ 8 kozarcev</small></div></div>
+    <div class="bar" id="waBar"><i></i></div>
+    <div class="done-msg">Današnjih 1,6 litra vode je popitih! 🎉</div>
+    <div class="glasses" id="glasses"></div>
+    <button class="main wa" id="drink">Spil sem kozarec (2 dl)</button>
+    <div class="row"><button class="ghost" id="waMinus">Razveljavi zadnji kozarec</button></div>
+    <p class="hint" id="waLast"></p>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Zadnjih 7 dni</h2></div>
+    <div class="week" id="week" style="margin-top:12px"></div>
+    <div class="streak" id="streak"></div>
+  </section>
+
+  <p class="hint">Kako: med serijo drži telefon v roki pred prsmi in naredi počep. Telefon šteje sam. Če kakšnega ne prešteje, uporabi »+ 1 počep«. Podatki ostanejo samo na tem telefonu.</p>
+  <p class="hint">Nasvet: v brskalniku izberi »Dodaj na začetni zaslon«, pa se odpre kot aplikacija.</p>
+</main>
+
+<div id="set" role="dialog" aria-modal="true">
+  <div id="setTitle">Serija 1 od 5</div>
+  <div class="dots" id="setDots"></div>
+  <div id="confetti">🎉</div>
+  <div id="cnt">0</div>
+  <div id="of">od 10</div>
+  <div id="state">Stojiš</div>
+  <div id="setHint">Drži telefon v roki pred prsmi in počasi naredi počep.</div>
+  <div id="warn"></div>
+  <div class="row">
+    <button id="setMinus" aria-label="En počep manj">− 1</button>
+    <button id="setPlus" aria-label="En počep več">+ 1</button>
+    <button class="end" id="setEnd">Končaj</button>
+  </div>
+</div>
+
+<script>
+// Prepoznavanje počepa – telefon v roki (različica 6, uglašena na snemanju z navodili).
+// Glavni znak je kratkotrajna sprememba višine (izgubljajoča integracija navpičnega pospeška).
+// Lega telefona je samo pomožni znak: če se ob spustu telefon opazno zravna v vodoravno
+// (oz. ob dvigu postavi bolj pokonci), zadošča manjši spust/dvig. Telefon lahko otrok
+// drži vodoravno tudi stoje – zato absolutna lega ni pogoj.
+// Igra po vstajanju pokliče standNow() ob kliku "Naslednji krog": tako se "odboj" roke
+// po vstajanju ne šteje kot nov počep.
+(function (root) {
+  const G = 9.81;
+  function createDetector(opts) {
+    const o = Object.assign({
+      dropMin: 0.15,         // m – spust, ki šteje kot počep (uglašeno na snemanju z navodili 26. 11.)
+      riseMin: 0.12,         // m – dvig, ki šteje kot vstajanje
+      dropTilt: 0.12,        // m – manjši spust, če se telefon hkrati zravna v vodoravno
+      riseTilt: 0.1,         // m – manjši dvig, če se telefon hkrati postavi pokonci
+      tiltChange: 90,        // ° – sprememba lege kot pomožni znak (90 = izklopljeno; lega ni zanesljiva)
+      postRiseBlock: 2.6,    // s – po vstajanju toliko časa ne štejemo spusta (odboj roke), razen po standNow()
+      recent: 3.0,           // s – okno za spust/dvig in primerjavo lege
+      minHold: 1.0,          // s – najkrajši čas med prehodi
+      tau: 1.0, gravityTau: 1.5, showMove: 0.08,
+      thresholdDown: 0.15, thresholdUp: 0.12   // za graf
+    }, opts || {});
+    const s = { state: 'STOJI', shown: 'STOJI', squats: 0, v: 0, p: 0, ref: 0, aV: 0, mean: 0, still: false,
+      tilt: 90, g: null, lastT: null, lastChange: -1e9, blockUntil: 0, armedDown: true };
+    const hist = []; // [t, p, tilt]
+    const events = [];
+    const emit = (t, type, data) => { const e = Object.assign({ t: +t.toFixed(3), type }, data || {}); events.push(e); if (o.onEvent) o.onEvent(e); };
+
+    function update(t, a, ag) {
+      if (s.lastT === null) s.lastT = t;
+      let dt = t - s.lastT; s.lastT = t;
+      if (!(dt > 0) || dt > 0.2) dt = 1 / 60;
+      let lin, gv;
+      if (a && ag && isFinite(a.x) && isFinite(ag.x)) { gv = { x: ag.x - a.x, y: ag.y - a.y, z: ag.z - a.z }; lin = a; }
+      else if (ag && isFinite(ag.x)) {
+        const k = Math.min(1, dt / o.gravityTau);
+        s.g = s.g ? { x: s.g.x + k * (ag.x - s.g.x), y: s.g.y + k * (ag.y - s.g.y), z: s.g.z + k * (ag.z - s.g.z) } : { x: ag.x, y: ag.y, z: ag.z };
+        gv = s.g; lin = { x: ag.x - gv.x, y: ag.y - gv.y, z: ag.z - gv.z };
+      } else return s;
+      const gn = Math.hypot(gv.x, gv.y, gv.z) || G;
+      s.aV = (lin.x * gv.x + lin.y * gv.y + lin.z * gv.z) / gn;
+      s.mean = Math.hypot(lin.x, lin.y, lin.z);
+      s.tilt = Math.acos(Math.min(1, Math.abs(gv.z) / gn)) * 180 / Math.PI; // 0° leži, 90° pokonci
+
+      const leak = Math.max(0, 1 - dt / o.tau);
+      s.v = s.v * leak + s.aV * dt;
+      s.p = s.p * leak + s.v * dt;
+      s.still = Math.abs(s.v) < 0.05;
+      hist.push([t, s.p, s.tilt]); while (hist.length && hist[0][0] < t - o.recent) hist.shift();
+      let pmin = 0, pmax = 0, tmax = s.tilt, tmin = s.tilt;
+      for (const h of hist) { if (h[1] < pmin) pmin = h[1]; if (h[1] > pmax) pmax = h[1]; if (h[2] > tmax) tmax = h[2]; if (h[2] < tmin) tmin = h[2]; }
+      const can = t - s.lastChange >= o.minHold;
+      if (!s.armedDown && t >= s.blockUntil && s.p > -o.dropMin * 0.5) s.armedDown = true; // po odboju se višina umiri
+
+      if (s.state === 'STOJI' && can && s.armedDown) {
+        const flatter = tmax - s.tilt >= o.tiltChange;
+        const byDrop = s.p <= -o.dropMin;
+        const byTilt = flatter && pmin <= -o.dropTilt;
+        if (byDrop || byTilt) { s.state = 'V_POCEPU'; s.lastChange = t; hist.length = 0; emit(t, 'state', { state: s.state, disp: +pmin.toFixed(3), tilt: Math.round(s.tilt), by: byDrop ? 'spust' : 'spust+lega' }); }
+      } else if (s.state === 'V_POCEPU' && can) {
+        const upright = s.tilt - tmin >= o.tiltChange;
+        const byRise = s.p >= o.riseMin;
+        const byTilt = upright && pmax >= o.riseTilt;
+        if (byRise || byTilt) { s.state = 'STOJI'; s.lastChange = t; s.blockUntil = t + o.postRiseBlock; s.armedDown = false; s.squats++; hist.length = 0; emit(t, 'state', { state: s.state, disp: +pmax.toFixed(3), tilt: Math.round(s.tilt), squat: s.squats, by: byRise ? 'dvig' : 'dvig+lega' }); }
+      }
+      let shown = s.state;
+      if (s.state === 'STOJI' && s.p <= -o.showMove) shown = 'SPUSCA';
+      if (s.state === 'V_POCEPU' && s.p >= o.showMove) shown = 'DVIGUJE';
+      if (shown !== s.shown) { s.shown = shown; emit(t, 'shown', { shown }); }
+      return s;
+    }
+    // igra: otrok je pritisnil "Naslednji krog" – zagotovo stoji; začni znova iskati spust
+    function standNow() {
+      const t = s.lastT || 0;
+      if (s.state !== 'STOJI') emit(t, 'state', { state: 'STOJI', by: 'klik' });
+      s.state = 'STOJI'; s.lastChange = t; s.blockUntil = 0; s.armedDown = true; s.v = 0; s.p = 0; hist.length = 0;
+      if (s.shown !== 'STOJI') { s.shown = 'STOJI'; emit(t, 'shown', { shown: 'STOJI' }); }
+    }
+    function reset() { s.state = s.shown = 'STOJI'; s.squats = 0; s.v = s.p = 0; s.lastChange = -1e9; s.blockUntil = 0; s.armedDown = true; hist.length = 0; events.length = 0; }
+    function height() { return s.p; }
+    return { update, reset, standNow, height, state: s, events, opts: o };
+  }
+  const api = { createDetector };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SquatDetector = api;
+})(this);
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const GOAL_SQ = 50, SET = 10, SETS = 5, GOAL_WA = 8;
+  const SIM = /[?&]sim=1/.test(location.search);
+  const KEY = 'nb-pocepi-voda';
+  const $ = id => document.getElementById(id);
+  const pad = x => String(x).padStart(2, '0');
+  const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
+  let DB = load();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} };
+  const today = () => { const k = dayKey(new Date()); return DB[k] || (DB[k] = { sq: 0, wa: 0, waT: [] }); };
+
+  // ---------- zvok in tresljaj ----------
+  let ac = null;
+  function beep(f, d, v) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+      o.frequency.value = f; o.type = 'sine';
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.3, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + (d || 0.15));
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + (d || 0.15) + 0.05);
+    } catch (e) {}
+  }
+  const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+  let voice = null;
+  function pickVoice() { try { voice = (speechSynthesis.getVoices() || []).find(v => /^sl/i.test(v.lang)) || null; } catch (e) {} }
+  if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function say(t) { if (!voice) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = 1.1; speechSynthesis.speak(u); } catch (e) {} }
+
+  // ---------- prikaz ----------
+  const glassSvg = '<svg viewBox="0 0 30 40"><defs><clipPath id="c$"><path d="M4 3h22l-3 34H7z"/></clipPath></defs><g clip-path="url(#c$)"><rect class="w" x="0" y="8" width="30" height="32" fill="#2a86c9"/></g><path d="M4 3h22l-3 34H7z" fill="none" stroke="#2a86c9" stroke-width="2" stroke-linejoin="round"/></svg>';
+  function render() {
+    const d = today(), now = new Date();
+    $('date').textContent = now.toLocaleDateString('sl-SI', { weekday: 'long', day: 'numeric', month: 'long' });
+    $('sqN').textContent = d.sq; $('waN').textContent = d.wa;
+    $('sqBar').firstChild.style.width = Math.min(100, d.sq / GOAL_SQ * 100) + '%';
+    $('waBar').firstChild.style.width = Math.min(100, d.wa / GOAL_WA * 100) + '%';
+    $('sqCard').classList.toggle('goal', d.sq >= GOAL_SQ); $('waCard').classList.toggle('goal', d.wa >= GOAL_WA);
+    let h = '';
+    for (let i = 0; i < SETS; i++) {
+      const n = Math.max(0, Math.min(SET, d.sq - i * SET));
+      h += `<div class="set ${n === SET ? 'done' : n ? 'part' : ''}" style="--p:${n * 10}%">${n === SET ? '✓' : (i + 1) + '.'}</div>`;
+    }
+    $('sets').innerHTML = h;
+    $('startSet').textContent = d.sq >= GOAL_SQ ? 'Še ena serija za bonus' : `Začni ${Math.floor(d.sq / SET) + 1}. serijo (10 počepov)`;
+    if (!$('glasses').children.length) $('glasses').innerHTML = Array.from({ length: GOAL_WA }, (_, i) => '<div class="gl">' + glassSvg.replace(/\$/g, i) + '</div>').join('');
+    [...$('glasses').children].forEach((g, i) => g.classList.toggle('full', i < d.wa));
+    $('waLast').textContent = d.waT && d.waT.length ? 'Zadnji kozarec ob ' + d.waT[d.waT.length - 1] + '.' : '';
+    // teden
+    let w = '', streak = 0;
+    for (let i = 6; i >= 0; i--) {
+      const dd = new Date(now); dd.setDate(now.getDate() - i);
+      const x = DB[dayKey(dd)] || { sq: 0, wa: 0 };
+      const ok = x.sq >= GOAL_SQ && x.wa >= GOAL_WA;
+      w += `<div class="day ${i === 0 ? 'today' : ''}"><b>${dd.toLocaleDateString('sl-SI', { weekday: 'short' }).replace('.', '')}</b>`
+        + `<div class="m s"><i style="width:${Math.min(100, x.sq / GOAL_SQ * 100)}%"></i></div><div class="m v"><i style="width:${Math.min(100, x.wa / GOAL_WA * 100)}%"></i></div>${ok ? '⭐' : x.sq + ' · ' + x.wa}</div>`;
+    }
+    $('week').innerHTML = w;
+    for (let i = 0; i < 400; i++) {
+      const dd = new Date(now); dd.setDate(now.getDate() - i);
+      const x = DB[dayKey(dd)];
+      const ok = x && x.sq >= GOAL_SQ && x.wa >= GOAL_WA;
+      if (ok) streak++; else if (i > 0) break;
+    }
+    $('streak').textContent = streak ? `⭐ Oba cilja ${streak} ${streak === 1 ? 'dan' : streak === 2 ? 'dneva' : streak < 5 ? 'dnevi' : 'dni'} zapored` : 'Ko danes dosežeš oba cilja, dobiš ⭐.';
+  }
+  function addSq(n) { const d = today(); d.sq = Math.max(0, d.sq + n); save(); render(); }
+  $('sqPlus').onclick = () => addSq(1);
+  $('sqMinus').onclick = () => addSq(-1);
+  $('drink').onclick = () => {
+    const d = today(); d.wa++; const t = new Date(); (d.waT = d.waT || []).push(pad(t.getHours()) + ':' + pad(t.getMinutes())); save(); render();
+    beep(660, 0.12); buzz(30); if (d.wa === GOAL_WA) { setTimeout(() => beep(990, 0.3), 150); buzz([60, 60, 120]); }
+  };
+  $('waMinus').onclick = () => { const d = today(); if (d.wa > 0) { d.wa--; (d.waT || []).pop(); save(); render(); } };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { DB = load(); render(); } });
+  setInterval(() => { if ($('date').dataset.k !== dayKey(new Date())) { $('date').dataset.k = dayKey(new Date()); render(); } }, 30000);
+
+  // ---------- serija s senzorji ----------
+  let det = null, n = 0, on = false, gotReal = false, sensT0 = 0, lastMotion = 0, wl = null, simTimer = null, t0 = null;
+  const STATE = { STOJI: 'Stojiš', SPUSCA: 'Gor … dol …', V_POCEPU: 'V počepu – vstani', DVIGUJE: 'Vstajaš …' };
+  function setLabel() {
+    const d = today(), k = Math.floor((d.sq) / SET) + 1;
+    $('setTitle').textContent = d.sq >= GOAL_SQ ? 'Bonus serija' : `Serija ${Math.min(k, SETS)} od ${SETS}`;
+    $('setDots').innerHTML = Array.from({ length: SETS }, (_, i) => `<i class="${d.sq >= (i + 1) * SET ? 'on' : ''}"></i>`).join('');
+  }
+  function show() { $('cnt').textContent = n; }
+  function count(by) {
+    if (!on || n >= SET) return;
+    n++; addSq(1); show(); setLabel();
+    $('cnt').classList.remove('pop'); void $('cnt').offsetWidth; $('cnt').classList.add('pop');
+    beep(n === SET ? 990 : 720, n === SET ? 0.35 : 0.12); buzz(n === SET ? [80, 60, 160] : 40);
+    if (n === SET) finish(); else say(String(n));
+  }
+  function finish() {
+    const d = today();
+    $('set').classList.add('fin');
+    $('setHint').textContent = d.sq >= GOAL_SQ ? 'Bravo! Današnjih 50 počepov je narejenih. Zdaj pa še kozarec vode? 💧' : `Bravo, serija končana! Do cilja manjka še ${GOAL_SQ - d.sq}. Spij kozarec vode in se vrni čez nekaj časa.`;
+    say('Bravo!');
+    $('setEnd').textContent = 'Nazaj';
+    stopSensors();
+  }
+  function onDet(e) {
+    if (e.type === 'shown') $('state').textContent = STATE[e.shown] || '';
+    if (e.type === 'state' && e.state === 'STOJI' && e.squat) count('senzor');
+  }
+  function onMotion(ev) {
+    const a = ev.acceleration, ag = ev.accelerationIncludingGravity;
+    const A = a && a.x != null ? { x: a.x, y: a.y, z: a.z } : null, AG = ag && ag.x != null ? { x: ag.x, y: ag.y, z: ag.z } : null;
+    if (!A && !AG) return;
+    gotReal = true; lastMotion = performance.now();
+    if (t0 === null) t0 = performance.now();
+    if (det) det.update(ev._t != null ? ev._t : (performance.now() - t0) / 1000, A, AG);
+  }
+  function warn(t) { $('warn').innerHTML = t; $('warn').classList.toggle('on', !!t); }
+  function keepAwake() { try { if (navigator.wakeLock && document.visibilityState === 'visible' && (!wl || wl.released)) navigator.wakeLock.request('screen').then(w => { wl = w; }).catch(() => {}); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (on && document.visibilityState === 'visible') keepAwake(); });
+  async function startSensors() {
+    det = SquatDetector.createDetector({ postRiseBlock: 0.8, onEvent: onDet }); t0 = null; gotReal = false;
+    if (SIM) { startSim(); return; }
+    if (typeof DeviceMotionEvent === 'undefined') { warn('Ta brskalnik ne podpira senzorjev gibanja. Odpri stran na telefonu (Safari ali Chrome). Počepe lahko šteješ tudi z gumbom »+ 1«.'); return; }
+    if (typeof DeviceMotionEvent.requestPermission === 'function') {
+      try {
+        const r = await DeviceMotionEvent.requestPermission();
+        if (r !== 'granted') { warn('iPhone ni dovolil dostopa do gibanja. Zapri Safari (podrsaj ga navzgor v preklopniku aplikacij), ga znova odpri in ob vprašanju izberi <b>Dovoli</b>. Do takrat štej z gumbom »+ 1«.'); return; }
+      } catch (e) { warn('Dovoljenja za gibanje ni bilo mogoče dobiti. Štej z gumbom »+ 1«.'); return; }
+    }
+    sensT0 = performance.now();
+    window.addEventListener('devicemotion', onMotion);
+    keepAwake();
+  }
+  function stopSensors() {
+    window.removeEventListener('devicemotion', onMotion);
+    if (simTimer) { clearInterval(simTimer); simTimer = null; }
+    try { if (wl) wl.release(); } catch (e) {} wl = null;
+  }
+  setInterval(() => {
+    if (!on || SIM || !sensT0 || $('set').classList.contains('fin')) return;
+    const t = performance.now();
+    if (!gotReal && t - sensT0 > 3000) {
+      const ios = /iPhone|iPad/.test(navigator.userAgent), inApp = /FBAN|FBAV|Instagram|WhatsApp|Viber|Messenger|; wv\)/i.test(navigator.userAgent);
+      warn((inApp ? '<b>Stran je odprta v aplikaciji (npr. WhatsApp), ki ne dovoli senzorjev.</b> Tapni ⋮ in »Odpri v brskalniku«.<br>' : '')
+        + (ios ? 'Telefon ne pošilja gibanja. Nastavitve → Safari → Gibanje in usmerjenost → vklopi, nato stran znova odpri.' : 'Telefon ne pošilja gibanja. V Chromu tapni ikono levo od naslova → Dovoljenja → Senzorji gibanja → Dovoli, nato stran osveži.')
+        + ' Do takrat štej z gumbom »+ 1«.');
+      sensT0 = 0;
+    } else if (gotReal && t - lastMotion > 2500) warn('Senzorji so se ustavili. Tapni »Končaj« in začni znova.');
+    else if (gotReal && /ustavili/.test($('warn').textContent)) warn('');
+  }, 1000);
+
+  $('startSet').onclick = () => {
+    beep(1, 0.01, 0.0001); // odklene zvok na iPhonu
+    n = 0; on = true; show(); setLabel(); warn('');
+    $('set').classList.remove('fin'); $('set').classList.add('on');
+    $('state').textContent = STATE.STOJI;
+    $('setHint').textContent = 'Drži telefon v roki pred prsmi in naredi počep. Ko vstaneš, se prešteje.';
+    $('setEnd').textContent = 'Končaj';
+    startSensors();
+  };
+  $('setPlus').onclick = () => { if (on && !$('set').classList.contains('fin')) count('roka'); };
+  $('setMinus').onclick = () => { if (on && n > 0 && !$('set').classList.contains('fin')) { n--; addSq(-1); show(); setLabel(); } };
+  $('setEnd').onclick = () => { on = false; stopSensors(); $('set').classList.remove('on', 'fin'); render(); };
+
+  // ---------- simulacija (?sim=1): počep vsake 3 s ----------
+  function startSim() {
+    let t = 0;
+    simTimer = setInterval(() => {
+      t += 1 / 60;
+      const ph = t % 3, z = ph < 1.4 ? -0.45 * (1 - Math.cos(Math.PI * ph / 1.4)) / 2 : ph < 2.8 ? -0.45 * (1 + Math.cos(Math.PI * (ph - 1.4) / 1.4)) / 2 : 0;
+      const acc = ph < 1.4 ? -0.45 * Math.pow(Math.PI / 1.4, 2) / 2 * Math.cos(Math.PI * ph / 1.4) : ph < 2.8 ? 0.45 * Math.pow(Math.PI / 1.4, 2) / 2 * Math.cos(Math.PI * (ph - 1.4) / 1.4) : 0;
+      void z;
+      onMotion({ _t: t, acceleration: { x: 0, y: acc, z: 0 }, accelerationIncludingGravity: { x: 0, y: acc + 9.81, z: 0 } });
+    }, 1000 / 60 / (window.SIMSPEED || 1));
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
